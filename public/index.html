@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="sl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IT2 kviz</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@112,700;112,800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: delavnica, hitro in jasno – kot preizkus varilca pred komisijo
+   IDEA: kontrolni list zvarnega preizkusa; vsako vprašanje je en "var"
+   PICTURE: žareč zvarni šiv kot napredek, iskre ob pravilnem odgovoru
+   COLOUR and TYPE: grafit + obločno modra + žareča oranžna; Archivo široki + Inter
+   LAYOUT: kviz levo (glavno), lestvica desno; pod 900px eno pod drugim */
+:root{color-scheme:light dark;--bg:light-dark(#eef1f4,#11151b);--card:light-dark(#fff,#1a2029);--ink:light-dark(#11151b,#e9edf2);--mut:light-dark(#5b6573,#98a3b2);--line:light-dark(#d5dbe2,#2b3440);--arc:light-dark(#0a74b8,#7fd4ff);--hot:#ff7a1a;--ok:light-dark(#11804a,#4fd18b);--bad:light-dark(#c42b2b,#ff6b6b);--okbg:light-dark(#e3f6ec,#123224);--badbg:light-dark(#fbe6e6,#3a1a1c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Archivo,Inter,sans-serif;font-stretch:112%;line-height:1.05;margin:0;text-wrap:balance}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--arc);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:#11151b;color:#e9edf2;padding:18px max(5vw,16px) 0;position:relative;z-index:50}
+.top .row{display:flex;align-items:center;gap:12px;flex-wrap:wrap;max-width:1240px;margin:0 auto}
+.top h1{font-size:clamp(30px,5vw,48px);font-weight:800}
+.top h1 span{color:var(--hot)}
+.top p{margin:6px 0 0;color:#98a3b2;max-width:62ch}
+.seam{height:14px;margin-top:18px;background:repeating-linear-gradient(90deg,#3a4350 0 10px,#2b333e 10px 20px);position:relative}
+.seam i{position:absolute;inset:0 auto 0 0;width:0;background:repeating-radial-gradient(circle at 6px 7px,#ffd29a 0 2px,#ff9a3d 3px 5px,#c8551b 6px 7px);background-size:12px 14px;transition:width .5s;box-shadow:0 0 18px #ff7a1a}
+.radio{margin-left:auto;position:relative}
+.rbtn{display:flex;align-items:center;gap:8px;background:#232b36;border:1px solid #3a4350;border-radius:999px;padding:8px 14px;min-height:44px;color:#e9edf2}
+.rbtn svg{width:18px;height:18px}
+.rmenu{position:absolute;right:0;top:52px;z-index:60;max-width:calc(100vw - 32px);background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:14px;padding:12px;width:270px;box-shadow:0 12px 40px #0006;display:none}
+.rmenu.on{display:block}
+.rmenu a{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:12px;border-radius:10px;text-decoration:none;color:inherit;border:1px solid var(--line);margin-top:8px;min-height:44px}
+.rmenu a:hover{border-color:var(--arc)}
+.rmenu small{color:var(--mut);font-size:13px;display:block}
+</style>
+<header class="top">
+  <div class="row">
+    <div>
+      <h1>IT2 <span>kviz</span></h1>
+      <p>119 vprašanj iz zbirke, z rešitvami. Vpiši ime, reši in se zavihti na lestvico.</p>
+    </div>
+    <div class="radio">
+      <button class="rbtn" id="rbtn" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="8" width="18" height="12" rx="2"/><path d="M7 8l10-5"/><circle cx="16" cy="14" r="3"/><path d="M6 12h4M6 16h4"/></svg>Radio</button>
+      <div class="rmenu" id="rmenu">
+        <strong>Muzika med učenjem</strong>
+        <small>Predvajalnik se odpre v novem zavihku, kviz ostane tukaj.</small>
+        <a href="https://onlineradiobox.com/si/veseljak/" target="_blank" rel="noopener"><span>Radio Veseljak<small>slovenska glasba, Ljubljana</small></span><span aria-hidden="true">↗</span></a>
+        <a href="https://onlineradiobox.com/si/best/" target="_blank" rel="noopener"><span>Radio Best FM<small>101,6 MHz, Ljubljana</small></span><span aria-hidden="true">↗</span></a>
+      </div>
+    </div>
+  </div>
+  <div class="seam" aria-hidden="true"><i id="seam"></i></div>
+</header>
+
+<style>
+.wrap{max-width:1240px;margin:0 auto;padding:clamp(20px,3vw,40px) max(5vw,16px) 48px;display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:24px;align-items:start}
+@media(max-width:900px){.wrap{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:clamp(18px,3vw,32px)}
+.lbl{display:block;font-weight:600;margin-bottom:6px}
+.inp{width:100%;padding:12px 14px;border:1.5px solid var(--line);border-radius:12px;background:transparent;font-size:16px;min-height:48px}
+.inp:focus{border-color:var(--arc)}
+.modes{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:18px 0}
+.mode{text-align:left;border:1.5px solid var(--line);border-radius:14px;padding:14px;background:transparent;min-height:44px}
+.mode b{display:block;font-family:Archivo;font-stretch:112%;font-size:22px}
+.mode span{color:var(--mut);font-size:14px}
+.mode[aria-pressed=true]{border-color:var(--hot);box-shadow:inset 0 0 0 1px var(--hot)}
+.sw{display:flex;align-items:center;gap:12px;padding:12px 14px;border:1.5px solid var(--line);border-radius:14px;cursor:pointer;min-height:48px;margin:0 0 14px}
+.sw input{position:absolute;opacity:0;width:1px;height:1px}
+.sw i{flex:none;width:44px;height:26px;border-radius:13px;background:var(--line);position:relative;transition:background .2s}
+.sw i::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:var(--card);transition:transform .2s}
+.sw input:checked+i{background:var(--hot)}
+.sw input:checked+i::after{transform:translateX(18px)}
+.sw input:focus-visible+i{outline:2px solid var(--arc);outline-offset:2px}
+.sw span{font-size:15px}.sw small{display:block;color:var(--mut);font-size:13px}
+.go{background:var(--hot);color:#1a0d00;border:0;border-radius:12px;padding:12px 22px;font-weight:700;min-height:48px}
+.go:disabled{opacity:.45;cursor:not-allowed}
+.ghost{background:transparent;border:1.5px solid var(--line);border-radius:12px;padding:11px 18px;min-height:48px}
+.err{color:var(--bad);font-size:14px;min-height:1.4em;margin:6px 0 0}
+.note{color:var(--mut);font-size:13px}
+</style>
+<main class="wrap">
+<section class="card" id="app" aria-live="polite">
+  <div id="start">
+    <h2 style="font-size:32px">Začni preizkus</h2>
+    <p class="note">Vsako vprašanje je vredno 1 točko. Pri več pravilnih odgovorih šteje (pravilno označeni − napačno označeni) ÷ vseh pravilnih, pri povezovanju delež pravilnih parov.</p>
+    <label class="lbl" for="name">Tvoje ime (obvezno)</label>
+    <input class="inp" id="name" maxlength="24" autocomplete="nickname" placeholder="npr. Miha K.">
+    <p class="err" id="nerr"></p>
+    <div class="modes" id="modes">
+      <button class="mode" data-m="20" aria-pressed="true"><b>20</b><span>naključnih, na lestvico</span></button>
+      <button class="mode" data-m="40" aria-pressed="false"><b>40</b><span>naključnih, na lestvico</span></button>
+      <button class="mode" data-m="all" aria-pressed="false"><b id="allN">119</b><span>celotna zbirka, na lestvico</span></button>
+      <button class="mode" data-m="topic" aria-pressed="false"><b>Tema</b><span>vaja po poglavju, brez lestvice</span></button>
+    </div>
+    <label class="sw"><input type="checkbox" id="solvedOnly"><i aria-hidden="true"></i><span>Samo rešena zbirka<small>vprašanja 1–90 iz tvoje rešene zbirke · ločena lestvica</small></span></label>
+    <div id="topicBox" hidden>
+      <label class="lbl" for="topic">Poglavje</label>
+      <select class="inp" id="topic"></select>
+    </div>
+    <p style="margin-top:18px"><button class="go" id="startBtn">Začni</button></p>
+    <p class="note">Rešitve je pripravil Claude na podlagi zbirke; pri redkih vprašanjih je odgovor stvar interpretacije predavanj, zato ob dvomu preveri v gradivu. Vprašanje 103 je izpuščeno, ker izvirnik ne prikaže možnosti.</p>
+  </div>
+  <div id="quiz" hidden></div>
+  <div id="done" hidden></div>
+</section>
+
+<style>
+.qh{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;color:var(--mut);font-size:14px}
+.qh b{color:var(--ink)}
+.bar{height:6px;background:var(--line);border-radius:6px;margin:10px 0 18px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--arc);transition:width .3s}
+.qt{font-size:clamp(20px,2.4vw,24px);font-weight:700;font-family:Archivo;font-stretch:112%;line-height:1.2}
+.qn{color:var(--hot)}
+.hint{color:var(--mut);font-size:14px;margin:6px 0 14px}
+.fig{background:#fff;border-radius:12px;padding:8px;margin:0 0 16px;border:1px solid var(--line);text-align:center}
+.fig img{max-width:100%;max-height:340px;height:auto}
+.opts{display:grid;gap:8px}
+.opt{display:flex;gap:12px;align-items:flex-start;text-align:left;width:100%;padding:12px 14px;border:1.5px solid var(--line);border-radius:12px;background:transparent;min-height:48px}
+.opt .bx{flex:none;width:22px;height:22px;border:2px solid var(--mut);border-radius:6px;margin-top:1px;display:grid;place-items:center}
+.opt.rad .bx{border-radius:50%}
+.opt[aria-pressed=true]{border-color:var(--arc)}
+.opt[aria-pressed=true] .bx{background:var(--arc);border-color:var(--arc)}
+.opt[aria-pressed=true] .bx::after{content:"";width:8px;height:8px;background:var(--card);border-radius:2px}
+.opt .l{font-weight:700;color:var(--mut);flex:none;width:1.2em}
+.opt.ok,.opt.miss{border:2.5px solid var(--ok);background:var(--okbg)}
+.opt.bad{border:2.5px solid var(--bad);background:var(--badbg)}
+.opt.dim{opacity:.45}
+.opt.ok .bx,.opt.miss .bx{background:var(--ok)!important;border-color:var(--ok)!important;border-radius:50%}
+.opt.bad .bx{background:var(--bad)!important;border-color:var(--bad)!important;border-radius:50%}
+.opt.ok .bx::after,.opt.miss .bx::after{content:"✓"!important;width:auto!important;height:auto!important;background:none!important;color:#fff;font-weight:800;font-size:14px;line-height:1}
+.opt.bad .bx::after{content:"✕"!important;width:auto!important;height:auto!important;background:none!important;color:#fff;font-weight:800;font-size:13px;line-height:1}
+.opt .tag{margin-left:auto;align-self:center;flex:none;font-size:13px;font-weight:700;white-space:nowrap;padding:3px 10px;border-radius:999px;color:#fff}
+.opt.ok .tag,.opt.miss .tag{background:var(--ok)}.opt.bad .tag{background:var(--bad)}
+.oimg .opt .tag{margin-left:0;align-self:center}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--mut);margin-top:12px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+.oimg{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px}
+.oimg .opt{flex-direction:column;align-items:center}
+.oimg img{width:100%;background:#fff;border-radius:8px}
+.mrow{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+@media(max-width:600px){.mrow{grid-template-columns:minmax(0,1fr)}}
+.mrow select{padding:10px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);min-height:44px;font-size:16px;width:100%}
+.mrow.ok select{border-color:var(--ok);background:var(--okbg)}
+.mrow.bad select{border-color:var(--bad);background:var(--badbg)}
+.mrow .fix{grid-column:1/-1;color:#fff;background:var(--ok);font-weight:700;font-size:14px;padding:6px 12px;border-radius:8px;justify-self:start}
+.mrow.ok span:first-child::after{content:"  ✓";color:var(--ok);font-weight:800}
+.acts{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:20px}
+.fb{font-weight:700}
+.fb.ok{color:var(--ok)}.fb.bad{color:var(--bad)}.fb.mid{color:var(--hot)}
+.big{font-family:Archivo;font-stretch:112%;font-weight:800;font-size:clamp(56px,10vw,96px);line-height:1;color:var(--hot)}
+.wrong{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.wrong span{border:1px solid var(--line);border-radius:8px;padding:2px 8px;font-size:14px}
+</style>
+
+<style>
+.lb h2{font-size:24px}
+.tabs{display:flex;gap:6px;margin:12px 0;flex-wrap:wrap}
+.tab{border:1.5px solid var(--line);background:transparent;border-radius:999px;padding:6px 14px;min-height:40px;font-size:14px}
+.tab[aria-selected=true]{background:var(--ink);color:var(--card);border-color:var(--ink)}
+.lbl2{width:100%;border-collapse:collapse;font-size:15px}
+.lbl2 td{padding:9px 4px;border-bottom:1px solid var(--line)}
+.lbl2 td.r{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.lbl2 td.p{width:2em;color:var(--mut);font-weight:700}
+.lbl2 tr.me td{color:var(--hot);font-weight:700}
+.lbl2 tr:nth-child(1) td.p{color:var(--hot)}
+.lbmsg{color:var(--mut);font-size:14px;margin:8px 0}
+</style>
+<aside class="card lb">
+  <h2>Lestvica</h2>
+  <p class="note" id="lbSet" style="margin:2px 0 8px">Celotna zbirka</p>
+  <div class="tabs" role="tablist" id="tabs">
+    <button class="tab" role="tab" data-t="20" aria-selected="true">20</button>
+    <button class="tab" role="tab" data-t="40" aria-selected="false">40</button>
+    <button class="tab" role="tab" data-t="all" aria-selected="false" id="tabAll">Vseh 119</button>
+  </div>
+  <p class="lbmsg" id="lbmsg">Nalagam lestvico …</p>
+  <table class="lbl2"><tbody id="lbBody"></tbody></table>
+  <p class="note">Za vsakega igralca šteje najboljši rezultat v posameznem načinu. Pri enakem odstotku zmaga hitrejši.</p>
+</aside>
+</main>
+
+<script src="questions.js"></script>
+<script>
+function __init(){
+const $=s=>document.querySelector(s), L="abcdefghijklmnopqrst";
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const ls={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+const QS=window.QS, MODES={"20":"20 vprašanj","40":"40 vprašanj","all":"Vseh 119"};
+let mode="20", run=null, uid=null, lbTab="20", lbDocs=[], loaded=false;
+
+/* ---------- start ---------- */
+$("#name").value=ls.get("it2name")||"";
+const SOLVED_MAX=90;
+const inPool=q=>!$("#solvedOnly").checked||q.n<=SOLVED_MAX;
+function refreshPool(){
+  const pool=QS.filter(inPool),cur=$("#topic").value;
+  $("#allN").textContent=pool.length;
+  const on=$("#solvedOnly").checked;$("#tabAll").textContent="Vseh "+pool.length;
+  $("#lbSet").textContent=on?"Rešena zbirka (vprašanja 1–90)":"Celotna zbirka";if(typeof renderLb==="function")renderLb();
+  $("#topic").innerHTML=TOPICS.map((t,i)=>[t,i,pool.filter(q=>q.k===i).length]).filter(x=>x[2]).map(([t,i,c])=>`<option value="${i}">${esc(t)} (${c})</option>`).join("");
+  if([...$("#topic").options].some(o=>o.value===cur))$("#topic").value=cur;
+}
+$("#solvedOnly").checked=ls.get("it2solved")==="1";
+$("#solvedOnly").addEventListener("change",()=>{ls.set("it2solved",$("#solvedOnly").checked?"1":"0");refreshPool()});
+refreshPool();
+$("#modes").addEventListener("click",e=>{const b=e.target.closest(".mode");if(!b)return;mode=b.dataset.m;
+  document.querySelectorAll(".mode").forEach(x=>x.setAttribute("aria-pressed",x===b));$("#topicBox").hidden=mode!=="topic"});
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+$("#startBtn").addEventListener("click",()=>{
+  const nm=$("#name").value.trim().replace(/\s+/g," ");
+  if(nm.length<2){$("#nerr").textContent="Vpiši ime (vsaj 2 znaka), da te uvrstimo na lestvico.";$("#name").focus();return}
+  $("#nerr").textContent="";ls.set("it2name",nm);
+  let idx=QS.map((_,i)=>i).filter(i=>inPool(QS[i]));
+  if(mode==="topic")idx=idx.filter(i=>QS[i].k===+$("#topic").value);
+  else idx=shuffle(idx);
+  if(mode==="20"||mode==="40")idx=idx.slice(0,+mode);
+  run={name:nm,mode,idx,i:0,pts:0,res:[],t0:Date.now(),checked:false,sel:null,solved:$("#solvedOnly").checked};
+  $("#start").hidden=true;$("#done").hidden=true;$("#quiz").hidden=false;show();
+});
+
+/* ---------- question ---------- */
+function show(){
+  const q=QS[run.idx[run.i]];run.checked=false;
+  run.sel=q.t==="x"?q.it.map(()=>""):new Set();
+  const n=run.idx.length, multi=q.t==="m";
+  let body="";
+  if(q.img)body+=`<div class="fig"><img src="img/${q.img}.png" alt="Slika k vprašanju ${q.n}"></div>`;
+  if(q.t==="x"){
+    body+=q.it.map((it,j)=>`<div class="mrow" data-j="${j}"><span>${esc(it[0])}</span><select aria-label="Odgovor za: ${esc(it[0])}"><option value="">— izberi —</option>${q.o.map(o=>`<option>${esc(o)}</option>`).join("")}</select></div>`).join("");
+  }else if(q.oi){
+    body+=`<div class="opts oimg">${q.o.map((o,j)=>`<button class="opt rad" data-j="${j}" aria-pressed="false"><span style="display:flex;gap:8px;align-self:flex-start"><span class="bx"></span><span class="l">${o})</span></span><img src="img/${q.oi}${o}.png" alt="Možnost ${o}"></button>`).join("")}</div>`;
+  }else{
+    body+=`<div class="opts">${q.o.map((o,j)=>`<button class="opt ${multi?"":"rad"}" data-j="${j}" aria-pressed="false"><span class="bx"></span><span class="l">${L[j]})</span><span>${esc(o)}</span></button>`).join("")}</div>`;
+  }
+  const hint=q.t==="x"?"Za vsako vrstico izberi odgovor.":multi?"Označi vse pravilne odgovore.":"Izberi en odgovor.";
+  $("#quiz").innerHTML=`<div class="qh"><span>Vprašanje <b>${run.i+1}</b> / ${n} · ${esc(TOPICS[q.k])}</span><span>Točke: <b>${fmt(run.pts)}</b></span></div>
+  <div class="bar"><i style="width:${run.i/n*100}%"></i></div>
+  <p class="qt"><span class="qn">${q.n}.</span> ${esc(q.q)}</p><p class="hint">${hint}</p>${body}
+  <div class="acts"><button class="go" id="chk">Preveri</button><span class="fb" id="fb"></span></div>`;
+  $("#quiz").querySelectorAll(".opt").forEach(b=>b.addEventListener("click",()=>{
+    if(run.checked)return;const j=+b.dataset.j;
+    if(multi){run.sel.has(j)?run.sel.delete(j):run.sel.add(j);b.setAttribute("aria-pressed",run.sel.has(j))}
+    else{run.sel=new Set([j]);$("#quiz").querySelectorAll(".opt").forEach(x=>x.setAttribute("aria-pressed",x===b))}
+  }));
+  $("#quiz").querySelectorAll(".mrow select").forEach(s=>s.addEventListener("change",()=>{run.sel[+s.parentNode.dataset.j]=s.value}));
+  $("#chk").addEventListener("click",check);
+  $("#quiz").scrollIntoView({block:"start",behavior:"smooth"});
+}
+const fmt=x=>(Math.round(x*100)/100).toLocaleString("sl-SI");
+function check(){
+  const q=QS[run.idx[run.i]];
+  if(!run.checked){
+    let p=0;
+    if(q.t==="x"){
+      let c=0;$("#quiz").querySelectorAll(".mrow").forEach((r,j)=>{const ok=run.sel[j]===q.it[j][1];c+=ok;r.classList.add(ok?"ok":"bad");r.querySelector("select").disabled=true;
+        if(!ok)r.insertAdjacentHTML("beforeend",`<span class="fix">Pravilno: ${esc(q.it[j][1])}</span>`)});
+      p=c/q.it.length;
+    }else{
+      const C=new Set([...q.a].map(ch=>L.indexOf(ch)));let tp=0,fp=0;
+      run.sel.forEach(j=>C.has(j)?tp++:fp++);
+      p=q.t==="m"?Math.max(0,(tp-fp)/C.size):(tp===1&&fp===0?1:0);
+      $("#quiz").querySelectorAll(".opt").forEach(b=>{const j=+b.dataset.j,s=run.sel.has(j);
+        const c=C.has(j)?(s?"ok":"miss"):(s?"bad":"dim");b.classList.add(c);
+        if(c!=="dim")b.insertAdjacentHTML("beforeend",`<span class="tag">${c==="ok"?"✓ pravilno":c==="miss"?"✓ to bi moral obkrožiti":"✕ napačno"}</span>`)});
+      $("#fb").insertAdjacentHTML("afterend","");
+    }
+    run.pts+=p;run.res.push({n:q.n,p});run.checked=true;
+    const fb=$("#fb");fb.className="fb "+(p===1?"ok":p>0?"mid":"bad");
+    fb.textContent=p===1?"Pravilno! +1":p>0?`Delno: +${fmt(p)}`:"Narobe (+0)";
+    if(q.t!=="x")$("#quiz").querySelector(".acts").insertAdjacentHTML("afterend",`<div class="legend"><span><i style="background:var(--ok)"></i>zeleno = pravilni odgovori (to obkrožiš)</span><span><i style="background:var(--bad)"></i>rdeče = napačno označeno</span></div>`);
+    $("#seam").style.width=((run.i+1)/run.idx.length*100)+"%";
+    const last=run.i===run.idx.length-1;$("#chk").textContent=last?"Zaključi":"Naprej";
+  }else{run.i++;run.i<run.idx.length?show():finish()}
+}
+
+/* ---------- finish + save ---------- */
+async function finish(){
+  const n=run.idx.length,pct=Math.round(run.pts/n*1000)/10,ms=Date.now()-run.t0;
+  const wrong=run.res.filter(r=>r.p<1).map(r=>r.n).sort((a,b)=>a-b);
+  $("#quiz").hidden=true;const d=$("#done");d.hidden=false;
+  d.innerHTML=`<h2 style="font-size:28px">${esc(run.name)}, tvoj rezultat</h2>
+  <p class="big">${pct.toLocaleString("sl-SI")} %</p>
+  <p>${fmt(run.pts)} od ${n} točk · čas ${tm(ms)} · ${esc(run.mode==="topic"?"vaja po temi":run.solved&&run.mode==="all"?"Vseh "+n:MODES[run.mode])}${run.solved?" · samo rešena zbirka":""}</p>
+  <p class="note" id="saveMsg">${run.mode==="topic"?"Vaja po temi se ne vpiše na lestvico.":"Shranjujem na lestvico …"}</p>
+  ${wrong.length?`<p style="margin-top:16px"><b>Ponovi vprašanja:</b></p><div class="wrong">${wrong.map(w=>`<span>${w}</span>`).join("")}</div>`:"<p><b>Vse pravilno. Izpit je tvoj.</b></p>"}
+  <div class="acts"><button class="go" id="again">Nov poskus</button><button class="ghost" id="toLb">Poglej lestvico</button></div>`;
+  $("#again").addEventListener("click",()=>{d.hidden=true;$("#start").hidden=false;$("#seam").style.width="0"});
+  $("#toLb").addEventListener("click",()=>{setTab(run.mode==="topic"?"20":run.mode);document.querySelector(".lb").scrollIntoView({behavior:"smooth"})});
+  if(run.mode!=="topic")save((run.solved?"r":"")+run.mode,pct,run.pts,n,ms,run.name);
+}
+const tm=ms=>{const s=Math.round(ms/1000);return Math.floor(s/60)+":"+String(s%60).padStart(2,"0")};
+const nkey=n=>"p:"+n.trim().replace(/\s+/g," ").toLowerCase();
+async function save(m,pct,pts,n,ms,name){
+  const msg=t=>{const e=$("#saveMsg");if(e)e.textContent=t};
+  try{
+    const r=await fetch("/api/lb",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({name,mode:m,pts,n,ms})});
+    const j=await r.json().catch(()=>({}));
+    if(!r.ok){msg(j.error||"Shranjevanje ni uspelo, poskusi znova čez trenutek.");return}
+    uid=nkey(name);
+    const i=lbDocs.findIndex(d=>d.id===j.id),doc={id:j.id,data:()=>({name:j.name,res:j.res})};
+    i<0?lbDocs.push(doc):lbDocs[i]=doc;loaded=true;renderLb();
+    msg(j.better?"Rezultat je na lestvici.":`Shranjeno. Tvoj najboljši v tem načinu ostaja ${j.prev.pct.toLocaleString("sl-SI")} %.`);
+  }catch(e){msg("Shranjevanje ni uspelo, poskusi znova čez trenutek.")}
+}
+
+/* ---------- leaderboard ---------- */
+function setTab(t){lbTab=t;document.querySelectorAll(".tab").forEach(b=>b.setAttribute("aria-selected",b.dataset.t===t));renderLb()}
+$("#tabs").addEventListener("click",e=>{const b=e.target.closest(".tab");if(b)setTab(b.dataset.t)});
+function renderLb(){
+  const rows=lbDocs.map(d=>{const v=d.data()||{},r=(v.res||{})[($("#solvedOnly").checked?"r":"")+lbTab];return r&&typeof r.pct==="number"?{id:d.id,name:String(v.name||"Neznanec").slice(0,24),pct:r.pct,ms:+r.ms||0}:null})
+    .filter(Boolean).sort((a,b)=>b.pct-a.pct||a.ms-b.ms).slice(0,50);
+  const tb=$("#lbBody");tb.textContent="";
+  if(loaded)$("#lbmsg").textContent=rows.length?"":"Še nihče. Bodi prvi!";
+  rows.forEach((r,i)=>{const tr=document.createElement("tr");if(r.id===uid)tr.className="me";
+    [[i+1,"p"],[r.name,""],[r.pct.toLocaleString("sl-SI")+" %","r"],[tm(r.ms),"r note"]].forEach(([v,c])=>{const td=document.createElement("td");td.className=c;td.textContent=v;tr.appendChild(td)});tb.appendChild(tr)});
+}
+async function loadLb(){
+  try{
+    const r=await fetch("/api/lb",{cache:"no-store"});if(!r.ok)throw 0;
+    const list=await r.json(),mine=new Map(lbDocs.map(d=>[d.id,d]));
+    lbDocs=list.map(p=>({id:p.id,data:()=>({name:p.name,res:p.res})}));
+    // KV seznam zamuja do ~60 s: obdrži svoj sveže shranjeni rezultat, če ga strežnik še ne vrne
+    if(uid&&mine.has(uid)&&!lbDocs.some(d=>d.id===uid))lbDocs.push(mine.get(uid));
+    loaded=true;renderLb();
+  }catch(e){if(!loaded)$("#lbmsg").textContent="Lestvice trenutno ni mogoče naložiti."}
+}
+uid=ls.get("it2name")?nkey(ls.get("it2name")):null;
+loadLb();setInterval(()=>{if(!document.hidden)loadLb()},60000);
+
+/* ---------- radio menu ---------- */
+$("#rbtn").addEventListener("click",e=>{const m=$("#rmenu");m.classList.toggle("on");e.currentTarget.setAttribute("aria-expanded",m.classList.contains("on"))});
+document.addEventListener("click",e=>{if(!e.target.closest(".radio"))$("#rmenu").classList.remove("on")});
+document.addEventListener("keydown",e=>{if(e.key==="Escape")$("#rmenu").classList.remove("on")});
+}
+if(window.QS&&window.TOPICS)__init();
+else{const sc=document.createElement("script");sc.src="questions.js?r="+Date.now();sc.onload=__init;
+  sc.onerror=()=>{document.getElementById("nerr").textContent="Vprašanj ni bilo mogoče naložiti. Osveži stran."};document.head.appendChild(sc)}
+</script>
+</body>
+</html>
